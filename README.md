@@ -55,7 +55,7 @@ So the game works for anyone, without our API key or internet service:
 ## The game
 
 - Climb the shrine and beat 3 bosses: River kappa, Kitsune (fox spirit) and Gate oni.
-- Rock = Earth, Paper = Wind, Scissors = Blade. Normal rock-paper-scissors rules.
+- Normal rock-paper-scissors rules: Rock beats Scissors, Scissors beat Paper, Paper beats Rock.
 - **Model confidence matters:** if the model is very sure about your gesture, you land a critical hit.
 - Each boss has a habit (a move pattern). Spot it to win.
 - After each boss you pick one charm (power-up).
