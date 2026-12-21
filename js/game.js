@@ -11,7 +11,7 @@
   const BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };          // key beats value
   const counterOf = m => MOVES.find(k => BEATS[k] === m);                         // the move that beats m
   const INFO = {
-    rock: { k: "石", name: "Rock", e: "✊" }, paper: { k: "紙", name: "Paper", e: "✋" }, scissors: { k: "鋏", name: "Scissors", e: "✌️" },
+    rock: { k: "石", name: "Rock", el: "Earth", e: "✊" }, paper: { k: "紙", name: "Paper", el: "Wind", e: "✋" }, scissors: { k: "鋏", name: "Scissors", el: "Blade", e: "✌️" },
   };
   const weighted = w => { let r = Math.random(), s = 0; for (const m of MOVES){ s += w[m]; if (r < s) return m; } return "rock"; };
 
@@ -228,9 +228,9 @@
     const c = $("clash"), you = INFO[move], them = INFO[bossMove];
     const why = outcome === "draw" ? `You both chose ${you.name}` : outcome === "win" ? `${you.name} beats ${them.name}` : `${them.name} beats ${you.name}`;
     c.className = "clash " + outcome;
-    c.innerHTML = `<div class="side you ${outcome === "win" ? "best" : ""}"><small>You</small><span class="hand">${you.e}</span><b>${you.name}</b></div>
+    c.innerHTML = `<div class="side you ${outcome === "win" ? "best" : ""}"><small>You</small><span class="hand">${you.e}</span><b>${you.name}</b><i>${you.el} ${you.k}</i></div>
       <div class="vs">VS</div>
-      <div class="side foe ${outcome === "lose" ? "best" : ""}"><small>${boss.name}</small><span class="hand">${them.e}</span><b>${them.name}</b></div>
+      <div class="side foe ${outcome === "lose" ? "best" : ""}"><small>${boss.name}</small><span class="hand">${them.e}</span><b>${them.name}</b><i>${them.el} ${them.k}</i></div>
       <div class="verdict">${crit ? "Critical hit!" : VERDICT[outcome]}</div>
       <div class="why">${why}.</div><div class="res" id="clashRes"></div>`;
     c.hidden = false;

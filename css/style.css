@@ -269,3 +269,4 @@ body.menu .hud{visibility:hidden}
 .tips{list-style:none;display:grid;gap:6px;font-size:15px;color:var(--muted);border-top:1px dashed rgba(239,230,210,.3);padding-top:14px;margin-bottom:20px}
 .tips b{color:var(--washi);font-weight:400}
 #howtoBtn{display:block;margin:0 auto}
+.clash .side i{font-style:normal;font-size:15px;color:var(--fox)}
