@@ -6,7 +6,7 @@ A YOLO model that we trained on Roboflow detects your hand and reads your gestur
 ![Yokai Duel screenshot](screenshot.png)
 
 - **Roboflow project:** [ADD YOUR ROBOFLOW PROJECT LINK HERE]
-- **Live game:** [ADD YOUR GITHUB PAGES LINK HERE]
+- **Live game:** https://harshvardhan60792.github.io/yokai-duel/
 
 ## How it works
 
