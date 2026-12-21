@@ -44,8 +44,15 @@
 
   // ---------------- settings (saved in this browser only) ----------------
   const SKEY = "yokaiDuel.settings";
-  const settings = Object.assign({ modelId: YD_CONFIG.MODEL_ID || "", apiKey: "", demo: false, thermal: true, sound: true },
-    JSON.parse(localStorage.getItem(SKEY) || "{}"));
+  const saved = JSON.parse(localStorage.getItem(SKEY) || "{}");
+  const settings = Object.assign({ modelId: YD_CONFIG.MODEL_ID || "", apiKey: "", engine: "browser", thermal: true, sound: true }, saved);
+  if (!saved.engine) settings.engine = saved.demo ? "demo" : (saved.modelId && saved.apiKey) ? "roboflow" : "browser";
+  delete settings.demo;
+  // if Roboflow stops answering mid-game, switch to the in-browser model until Settings are saved again
+  let fallback = false;
+  const engine = () => (settings.engine === "roboflow" && fallback) ? "browser" : settings.engine;
+  const isDemo = () => settings.engine === "demo";
+  const ENGINE_TAG = { roboflow: "Roboflow", browser: "In-browser", demo: "Demo mode" };
   const saveSettings = () => localStorage.setItem(SKEY, JSON.stringify(settings));
   Sfx.enabled = settings.sound;
   const best = () => +localStorage.getItem("yokaiDuel.best") || 0;
@@ -73,7 +80,7 @@
       video.srcObject = stream; await video.play(); camState = "live";
     } catch (e) {
       camState = "blocked";
-      toast("Camera blocked. Allow camera access for this page, or turn on demo mode in Settings.");
+      toast("Camera blocked. Allow camera access for this page, or choose demo mode in Settings.");
     }
     updateModeLine();
   }
@@ -96,14 +103,14 @@
       const vw = video.videoWidth, vh = video.videoHeight, a = CW / CH;
       crop = vw / vh > a ? { sx: (vw - vh * a) / 2, sy: 0, sw: vh * a, sh: vh, vw, vh } : { sx: 0, sy: (vh - vw / a) / 2, sw: vw, sh: vw / a, vw, vh };
       cc.save(); cc.translate(CW, 0); cc.scale(-1, 1); cc.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, CW, CH); cc.restore();
-    } else if (settings.demo){
+    } else if (isDemo()){
       const d = demoHand.getContext("2d"); d.clearRect(0, 0, 160, 120); d.font = "80px serif"; d.textAlign = "center"; d.textBaseline = "middle";
       d.fillText(HAND_EMOJI[demoMove || "rock"], 84, 64); cc.drawImage(demoHand, 0, 0);
     } else {
       cc.fillStyle = "#EFE6D2"; cc.font = "12px DotGothic16, monospace"; cc.textAlign = "center";
       cc.fillText(camState === "blocked" ? "Camera blocked" : "Waiting for camera", CW / 2, CH / 2); cc.textAlign = "start";
     }
-    if (settings.thermal && (camState === "live" || settings.demo)){
+    if (settings.thermal && (camState === "live" || isDemo())){
       const img = cc.getImageData(0, 0, CW, CH), p = img.data;
       for (let i = 0; i < p.length; i += 4){
         let v = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
@@ -145,11 +152,11 @@
     $("focusBar").style.width = top ? (top.conf * 100) + "%" : "0%";
     const ft = $("focusText"), err = Detector.state.error;
     ft.classList.remove("ready");
-    if (err && !settings.demo){ ft.textContent = "Model offline"; if (err.message !== lastErrorShown){ lastErrorShown = err.message; toast(err.message); } }
-    else if (!top) ft.textContent = settings.demo ? "Press 1, 2 or 3" : "Show your hand";
+    if (err && !isDemo()){ ft.textContent = engine() === "browser" && LocalHands.info.status !== "failed" ? "Model loading" : "Model offline"; if (err.message !== lastErrorShown){ lastErrorShown = err.message; toast(err.message); } }
+    else if (!top) ft.textContent = isDemo() ? "Press 1, 2 or 3" : (engine() === "browser" && LocalHands.info.status === "loading") ? "Loading model..." : "Show your hand";
     else if (top.conf >= line){ ft.textContent = "Critical ready"; ft.classList.add("ready"); }
     else ft.textContent = "Steady...";
-    $("camTag").textContent = settings.demo ? "Demo mode" : camState === "live" ? `Live, ${Math.round(Detector.state.latency)} ms` : camState === "blocked" ? "Camera blocked" : "Camera starting";
+    $("camTag").textContent = isDemo() ? "Demo mode" : camState === "live" ? `${fallback ? "Backup" : ENGINE_TAG[engine()]}, ${Math.round(Detector.state.latency)} ms` : camState === "blocked" ? "Camera blocked" : "Camera starting";
   }
 
   // ---------------- HUD ----------------
@@ -210,7 +217,8 @@
     document.body.classList.toggle("menu", !$("title").classList.contains("hidden") || !$("end").classList.contains("hidden")); }
 
   async function startRun(){
-    if (!settings.demo && (!settings.modelId || !settings.apiKey)){ openSettings(); toast("Add your model ID and API key first, or turn on demo mode."); return; }
+    if (settings.engine === "roboflow" && (!settings.modelId || !settings.apiKey)){ openSettings(); toast("Add your model ID and API key first, or choose the in-browser model."); return; }
+    if (engine() === "browser" && LocalHands.info.status === "failed"){ openSettings(); toast(LocalHands.info.error); return; }
     Sfx.unlock(); newRun(); show("title", false); show("end", false);
     $("log").innerHTML = ""; renderCharms();
     await enterStage(0);
@@ -237,7 +245,7 @@
 
   async function duel(){
     if (phase !== "idle") return;
-    if (settings.demo && !demoMove) toast("Demo mode: press 1, 2 or 3 to choose your move.");
+    if (isDemo() && !demoMove) toast("Demo mode: press 1, 2 or 3 to choose your move.");
     phase = "chant"; World.windup(true);
     showChant("じゃん", "jan"); Sfx.play("jan"); await sleep(520);
     showChant("けん", "ken"); Sfx.play("ken"); await sleep(520);
@@ -247,12 +255,12 @@
     await sleep(900);
     // the model may be slow: wait a little longer for at least one answer
     const until = performance.now() + 1200;
-    while (!samples.length && performance.now() < until && !settings.demo) await sleep(60);
+    while (!samples.length && performance.now() < until && !isDemo()) await sleep(60);
     phase = "resolve"; World.windup(false);
     $("chant").innerHTML = "";
 
     let move = null, conf = 0;
-    if (settings.demo){ move = demoMove || pickOne(MOVES); conf = samples.length ? samples[0].conf : rand(.82, .99); }
+    if (isDemo()){ move = demoMove || pickOne(MOVES); conf = samples.length ? samples[0].conf : rand(.82, .99); }
     else if (samples.length){
       const score = {}, top = {};
       for (const s of samples){ score[s.move] = (score[s.move] || 0) + s.conf; top[s.move] = Math.max(top[s.move] || 0, s.conf); }
@@ -377,10 +385,16 @@
   // ---------------- title + settings ----------------
   function updateModeLine(){
     const m = $("modeLine"); m.classList.remove("warn");
-    if (settings.demo) m.textContent = "Demo mode is on: choose moves with keys 1, 2 and 3.";
-    else if (!settings.modelId || !settings.apiKey){ m.textContent = "Add your Roboflow model ID and API key in Settings, or turn on demo mode."; m.classList.add("warn"); }
-    else if (camState === "blocked"){ m.textContent = "The camera is blocked. Allow it for this page, or use demo mode."; m.classList.add("warn"); }
-    else { const id = Detector.parseModelId(settings.modelId); m.textContent = id ? `Model ready: ${id.project}/${id.version}` : "The model ID looks wrong. It should look like project-name/1."; if (!id) m.classList.add("warn"); }
+    const warn = t => { m.textContent = t; m.classList.add("warn"); };
+    const local = LocalHands.info;
+    if (isDemo()) m.textContent = "Demo mode is on: choose moves with keys 1, 2 and 3.";
+    else if (camState === "blocked") warn("The camera is blocked. Allow it for this page, or use demo mode.");
+    else if (settings.engine === "browser"){
+      if (local.status === "failed") warn(local.error);
+      else m.textContent = local.status === "ready" ? "In-browser hand reader ready. Nothing leaves your device." : "Loading the in-browser hand reader...";
+    }
+    else if (!settings.modelId || !settings.apiKey) warn("Add your Roboflow model ID and API key in Settings, or choose the in-browser model.");
+    else { const id = Detector.parseModelId(settings.modelId); if (id) m.textContent = `Our YOLO26 model on Roboflow: ${id.label}` + (fallback ? " (offline, using the in-browser backup)" : ""); else warn("The model ID looks wrong. It should look like project-name/1."); }
   }
   function renderModelCard(){
     const s = YD_CONFIG.MODEL_STATS, rows = [["Model", s.name], ["Trained on", `${s.images.toLocaleString()} images`]];
@@ -392,20 +406,27 @@
   const dlg = $("settings");
   function openSettings(){
     $("fModel").value = settings.modelId; $("fKey").value = settings.apiKey;
-    $("fDemo").checked = settings.demo; $("fThermal").checked = settings.thermal; $("fSound").checked = settings.sound;
+    document.querySelector(`input[name=engine][value=${settings.engine}]`).checked = true; syncEngineForm();
+    $("fThermal").checked = settings.thermal; $("fSound").checked = settings.sound;
     $("testLine").textContent = ""; $("testLine").classList.remove("bad");
     if (!dlg.open) dlg.showModal();
   }
-  function readForm(){ return { modelId: $("fModel").value.trim(), apiKey: $("fKey").value.trim(), demo: $("fDemo").checked, thermal: $("fThermal").checked, sound: $("fSound").checked }; }
+  const formEngine = () => document.querySelector("input[name=engine]:checked").value;
+  function syncEngineForm(){ $("rfFields").disabled = formEngine() !== "roboflow"; $("testLine").textContent = ""; }
+  document.querySelectorAll("input[name=engine]").forEach(r => r.onchange = syncEngineForm);
+  function readForm(){ return { modelId: $("fModel").value.trim(), apiKey: $("fKey").value.trim(), engine: formEngine(), thermal: $("fThermal").checked, sound: $("fSound").checked }; }
   $("settingsForm").addEventListener("submit", () => {
     Object.assign(settings, readForm()); saveSettings(); Sfx.enabled = settings.sound;
     $("soundBtn").classList.toggle("off", !settings.sound);
-    Detector.state.error = null; Detector.state.backoffUntil = 0; lastErrorShown = "";
-    updateModeLine(); if (!settings.demo) startCamera();
+    Detector.state.error = null; Detector.state.errStreak = 0; Detector.state.backoffUntil = 0; lastErrorShown = ""; fallback = false;
+    updateModeLine(); if (!isDemo()) startCamera();
+    if (settings.engine === "browser") warmLocal();
   });
   $("testBtn").onclick = async () => {
-    const line = $("testLine"); line.classList.remove("bad"); line.textContent = "Sending one camera frame to Roboflow...";
-    try { line.textContent = await Detector.test(video, readForm()); }
+    const f = readForm(), line = $("testLine"); line.classList.remove("bad");
+    line.textContent = f.engine === "roboflow" ? "Sending one camera frame to Roboflow..." : "Loading the in-browser model...";
+    if (f.engine !== "demo") await startCamera();
+    try { line.textContent = await Detector.test(video, f.engine, f); }
     catch (e){ line.textContent = e.message; line.classList.add("bad"); }
   };
   $("settingsBtn").onclick = openSettings; $("titleSettingsBtn").onclick = openSettings;
@@ -421,7 +442,7 @@
     else if (["1", "2", "3"].includes(k)){
       const i = +k - 1;
       if (phase === "charm") chooseCharm(i);
-      else if (settings.demo){ demoMove = MOVES[i]; Sfx.play("select"); }
+      else if (isDemo()){ demoMove = MOVES[i]; Sfx.play("select"); }
     }
     else if (k === "s"){ e.preventDefault(); openSettings(); }
     else if (k === "m") $("soundBtn").click();
@@ -432,7 +453,11 @@
   function loop(t){
     World.frame(t);
     const active = phase !== "title" && phase !== "end" && phase !== "charm";
-    if (active || dlg.open) Detector.tick(video, settings, demoMove);
+    if (active || dlg.open) Detector.tick(video, engine(), settings, demoMove);
+    if (settings.engine === "roboflow" && !fallback && Detector.state.errStreak >= 3){
+      fallback = true; Detector.state.error = null; Detector.state.errStreak = 0; Detector.state.backoffUntil = 0;
+      toast("Roboflow is not answering. Switched to the in-browser backup so you can keep playing."); updateModeLine();
+    }
     if (phase === "read" && Detector.state.at > lastSampleAt){ lastSampleAt = Detector.state.at; const d = Detector.state.dets[0]; if (d) samples.push(d); }
     if (t - lastUi > 90){ drawCam(); updateCommand(); lastUi = t; }
     requestAnimationFrame(loop);
@@ -445,7 +470,9 @@
   newRun(); renderPath(); renderCharms(); renderHud(); run = null; renderPath();
   log("Welcome, climber.");
   renderModelCard(); updateModeLine();
-  if (!settings.demo) startCamera(); else updateModeLine();
+  // load the in-browser model early: as the main reader, or ready as Roboflow's backup
+  function warmLocal(){ LocalHands.load().catch(() => {}).finally(updateModeLine); updateModeLine(); }
+  if (!isDemo()){ startCamera(); if (location.protocol !== "file:") warmLocal(); }
   requestAnimationFrame(loop);
 
   // for testing in the browser console

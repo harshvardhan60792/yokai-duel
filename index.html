@@ -78,7 +78,7 @@
 <section class="overlay" id="title">
   <div class="title-card">
     <div class="logo"><span class="logo-k">妖怪</span><h1>Yokai Duel</h1></div>
-    <p class="lead">Climb the shrine and beat three spirits with rock, paper and scissors. Your hand is read live by a YOLO26 model trained on Roboflow.</p>
+    <p class="lead">Climb the shrine and beat three spirits with rock, paper and scissors. Your webcam reads your hand live: with our YOLO26 model trained on Roboflow, or with a hand tracker that runs right in your browser.</p>
     <div class="title-actions">
       <button class="btn primary big" id="startBtn">Begin the climb <kbd>Enter</kbd></button>
       <button class="btn" id="titleSettingsBtn">Settings</button>
@@ -117,15 +117,22 @@
 <dialog class="win settings" id="settings">
   <form method="dialog" id="settingsForm">
     <h2>Settings</h2>
+    <fieldset class="engines">
+      <legend>Hand reader</legend>
+      <label class="check"><input type="radio" name="engine" value="roboflow"> <span><b>Our YOLO26 model on Roboflow</b><small>Trained by us. Needs the model ID and API key below, and internet.</small></span></label>
+      <label class="check"><input type="radio" name="engine" value="browser"> <span><b>In-browser hand reader</b><small>MediaPipe hand tracker running on this device. No key, nothing is uploaded. Also the automatic backup if Roboflow fails.</small></span></label>
+      <label class="check"><input type="radio" name="engine" value="demo"> <span><b>Demo mode</b><small>No camera. Pick moves with keys 1, 2 and 3.</small></span></label>
+    </fieldset>
+    <fieldset class="rf" id="rfFields">
     <label>Roboflow model ID
       <input id="fModel" placeholder="rock-paper-scissors-ab12c/1" autocomplete="off" spellcheck="false">
-      <small>On Roboflow: open your trained model, then copy the model ID (project name / version number).</small>
+      <small>Already filled in with our model. On Roboflow it is the Model URL on the trained model page.</small>
     </label>
     <label>Roboflow API key
       <input id="fKey" type="password" placeholder="Paste your private API key" autocomplete="off" spellcheck="false">
       <small>Saved only in this browser. It is never put in the code or on GitHub.</small>
     </label>
-    <label class="check"><input type="checkbox" id="fDemo"> Demo mode: pick moves with keys 1, 2, 3 instead of the model</label>
+    </fieldset>
     <label class="check"><input type="checkbox" id="fThermal"> Thermal look for the camera</label>
     <label class="check"><input type="checkbox" id="fSound"> Sound effects</label>
     <p class="test-line" id="testLine"></p>
@@ -142,6 +149,8 @@
 
 <script src="js/config.js"></script>
 <script src="js/audio.js"></script>
+<script src="vendor/mediapipe/vision_bundle.js"></script>
+<script src="js/handlocal.js"></script>
 <script src="js/detector.js"></script>
 <script src="js/world.js"></script>
 <script src="js/game.js"></script>

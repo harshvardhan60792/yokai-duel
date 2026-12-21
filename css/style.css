@@ -190,7 +190,7 @@ body.menu .hud{visibility:hidden}
 .settings::backdrop{background:rgba(14,11,20,.75)}
 .settings h2{font:28px var(--display);margin-bottom:14px}
 .settings label{display:block;margin-bottom:14px;font-size:16px}
-.settings input:not([type=checkbox]){display:block;width:100%;margin-top:6px;padding:10px 12px;background:#05040a;border:2px solid rgba(239,230,210,.4);border-radius:4px;font-size:16px}
+.settings input:not([type=checkbox]):not([type=radio]){display:block;width:100%;margin-top:6px;padding:10px 12px;background:#05040a;border:2px solid rgba(239,230,210,.4);border-radius:4px;font-size:16px}
 .settings small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
 .settings .check{display:flex;gap:10px;align-items:center}
 .settings .check input{width:18px;height:18px;accent-color:var(--gold)}
@@ -215,3 +215,11 @@ body.menu .hud{visibility:hidden}
   .plate{position:relative;right:auto;top:auto;width:auto;margin-top:16px}
   .mid{min-height:40vh}
 }
+.settings fieldset{border:0;margin:0 0 6px;padding:0;min-width:0}
+.settings fieldset.engines{margin-bottom:16px}
+.settings legend{font-size:16px;margin-bottom:8px}
+.settings .engines .check{align-items:flex-start;margin-bottom:8px;padding:8px 10px;border:2px solid rgba(239,230,210,.18);border-radius:4px;cursor:pointer}
+.settings .engines .check:has(input:checked){border-color:var(--gold);background:rgba(242,193,78,.07)}
+.settings .engines .check input{margin-top:3px;flex:none}
+.settings .engines small{margin-top:2px}
+.settings fieldset.rf:disabled{opacity:.4}

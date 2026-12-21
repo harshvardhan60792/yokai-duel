@@ -1,11 +1,12 @@
 # Yokai Duel: hand gesture Rock-Paper-Scissors
 
 A browser game where you fight yokai (Japanese spirit monsters) by showing rock, paper or scissors to your webcam.
-A YOLO model that we trained on Roboflow detects your hand and reads your gesture.
+A YOLO26 model that we trained on Roboflow detects your hand and reads your gesture.
+If Roboflow isn't available, a backup hand tracker runs right inside your browser, so anyone can play from the link.
 
 ![Yokai Duel screenshot](screenshot.png)
 
-- **Roboflow project:** [ADD YOUR ROBOFLOW PROJECT LINK HERE]
+- **Roboflow project:** https://app.roboflow.com/harshvardhans-workspace-wvohu/rock-paper-scissors-udnjb-fo2bg
 - **Live game:** https://harshvardhan60792.github.io/yokai-duel/
 
 ## How it works
@@ -29,9 +30,27 @@ Webcam -> game page -> Roboflow model (YOLO26) -> gesture + confidence -> battle
 | Images | 1,160 (812 train, 228 validation, 120 test) |
 | Image size | 640 x 640 |
 | Augmentations | flip, brightness, blur, mosaic, saturation, hue, grayscale |
-| mAP@50 | [ADD] |
-| Precision | [ADD] |
-| Recall | [ADD] |
+| mAP@50 (test set) | 97.2% |
+| Precision | 97.6% |
+| Recall | 95.3% |
+| F1 score | 96.4% |
+
+## Backup: in-browser hand reader
+
+So the game works for anyone, without our API key or internet service:
+
+- Uses Google's **MediaPipe Hand Landmarker** (a ready-made model, not trained by us). It finds 21 points on the hand.
+- **Our own rule** turns those points into a move: it checks which fingers are stretched out.
+  No fingers = rock, all four = paper, index + middle = scissors. Unclear shapes are ignored.
+- Runs fully on the player's device. Nothing is uploaded and no key is needed.
+- If Roboflow stops answering during a game, the game switches to it automatically.
+
+| Point | Our YOLO26 (Roboflow) | Backup (MediaPipe) |
+|---|---|---|
+| Trained by | Us, on 1,160 images | Google (pretrained) |
+| Runs on | Roboflow's servers | The player's browser |
+| Needs | Internet + API key | Nothing |
+| Output | Box + class + confidence | 21 hand points, our rule picks the class |
 
 ## The game
 
@@ -44,15 +63,17 @@ Webcam -> game page -> Roboflow model (YOLO26) -> gesture + confidence -> battle
 
 ## How to run
 
-1. Open the live game link, or download this repo and open `index.html` in Chrome.
-2. Click **Settings**.
-3. Paste the Roboflow **model ID** (for example `rock-paper-scissors-abcde/1`) and your Roboflow **API key**.
-4. Turn off **Demo mode**, click **Test connection**, then **Save**.
-5. Allow the camera and press **Space** to duel.
+**Just play:** open the live game link, allow the camera, press **Enter**, then **Space** to duel.
+It uses the in-browser hand reader by default.
+
+**With our Roboflow model:**
+1. Click **Settings** and choose **Our YOLO26 model on Roboflow**.
+2. The model ID is already filled in. Paste the Roboflow **API key**.
+3. Click **Test connection**, then **Save**.
 
 The API key is saved only in your own browser. It is not in this code.
 
-**Demo mode** works without the model: press 1, 2 or 3 to choose your move.
+**Demo mode** works without a camera: press 1, 2 or 3 to choose your move.
 
 ## Controls
 
@@ -72,20 +93,22 @@ The API key is saved only in your own browser. It is not in this code.
 | `css/style.css` | Styling |
 | `js/config.js` | Model ID and model results |
 | `js/detector.js` | Sends webcam frames to Roboflow and reads the answer |
+| `js/handlocal.js` | Backup in-browser hand reader and our finger rule |
+| `vendor/mediapipe/` | MediaPipe library and hand model (Apache 2.0, by Google) |
 | `js/game.js` | Game rules, bosses, charms, scores |
 | `js/world.js` | Background, boss sprites and effects |
 | `js/audio.js` | Sound effects |
 
 ## Limitations
 
-- Needs internet, because the model runs on Roboflow's servers.
-- About 5 detections per second, not full video speed.
+- Our YOLO26 model needs internet, because it runs on Roboflow's servers, at about 5 detections per second.
+- The backup only knows the 3 shapes from our finger rule, and can't run when the game is opened as a local file.
 - Works worse in low light, with busy backgrounds, or when the hand is far away or partly hidden.
 - The dataset is limited, so unusual hand angles can be misread.
 
 ## Future work
 
-- Run the model directly in the browser so it works offline.
+- Export our own YOLO26 model to run in the browser, replacing the MediaPipe backup.
 - Add more gestures and more bosses.
 - Two-player mode.
 
