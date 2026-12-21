@@ -59,9 +59,9 @@
     <div class="win cmd">
       <h3 id="cmdTitle">What the camera sees in your hand</h3>
       <ul id="moves">
-        <li data-move="rock"><span class="cur">▶</span><span class="k">✊</span><span>Rock <span class="el">Earth 石</span></span><span class="pct">0%</span></li>
-        <li data-move="paper"><span class="cur">▶</span><span class="k">✋</span><span>Paper <span class="el">Wind 紙</span></span><span class="pct">0%</span></li>
-        <li data-move="scissors"><span class="cur">▶</span><span class="k">✌️</span><span>Scissors <span class="el">Blade 鋏</span></span><span class="pct">0%</span></li>
+        <li data-move="rock"><span class="cur">▶</span><span class="k">✊</span><span>Earth <span class="el">石</span></span><span class="pct">0%</span></li>
+        <li data-move="paper"><span class="cur">▶</span><span class="k">✋</span><span>Wind <span class="el">紙</span></span><span class="pct">0%</span></li>
+        <li data-move="scissors"><span class="cur">▶</span><span class="k">✌️</span><span>Blade <span class="el">鋏</span></span><span class="pct">0%</span></li>
       </ul>
       <div class="focus"><span>Focus</span><div class="bar"><i id="focusBar"></i><em id="critLine"></em></div><b id="focusText">Show your hand</b></div>
       <div class="actions">
@@ -81,7 +81,7 @@
 <section class="overlay" id="title">
   <div class="title-card">
     <div class="logo"><span class="logo-k">妖怪</span><h1>Yokai Duel</h1></div>
-    <p class="lead">Climb the shrine and beat three spirits with rock, paper and scissors. Your webcam reads your hand live: with our YOLO26 model trained on Roboflow, or with a hand tracker that runs right in your browser.</p>
+    <p class="lead">Climb the shrine and beat three spirits with Earth, Wind and Blade. Your webcam reads your hand live: with our YOLO26 model trained on Roboflow, or with a hand tracker that runs right in your browser.</p>
     <div class="title-actions">
       <button class="btn primary big" id="startBtn">Begin the climb <kbd>Enter</kbd></button>
       <button class="btn" id="titleHowtoBtn">How to play</button>
@@ -95,14 +95,14 @@
 <section class="overlay hidden" id="howto">
   <div class="win howto-card">
     <h2>How to play</h2>
-    <p class="lead">It's rock, paper, scissors against three spirits. You play with your real hand in front of the camera.</p>
+    <p class="lead">Fight three spirits with three elements. You play with your real hand in front of the camera.</p>
     <ol class="steps">
       <li><b>Press Space</b> (or click Duel). A countdown appears: <span class="jp">じゃん けん ぽん!</span> (3, 2, 1).</li>
-      <li>When <b>ぽん!</b> appears, <b>show your hand</b> to the camera: ✊ Rock, ✋ Paper or ✌️ Scissors.</li>
+      <li>When <b>ぽん!</b> appears, <b>show your hand</b> to the camera: ✊ Earth (fist), ✋ Wind (open hand) or ✌️ Blade (two fingers).</li>
       <li>The spirit shows its move. <b>You win</b>: it loses HP. <b>You lose</b>: you lose HP.</li>
     </ol>
     <div class="rules">
-      <span>✊ Rock beats ✌️ Scissors</span><span>✌️ Scissors beat ✋ Paper</span><span>✋ Paper beats ✊ Rock</span>
+      <span>✊ Earth beats ✌️ Blade</span><span>✌️ Blade beats ✋ Wind</span><span>✋ Wind beats ✊ Earth</span>
     </div>
     <ul class="tips">
       <li><b>Goal:</b> bring each spirit's HP to zero. Beat all 3 to clear the shrine.</li>
