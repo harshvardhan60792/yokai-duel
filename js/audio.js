@@ -47,17 +47,16 @@ const Sfx = (() => {
   };
 })();
 
-// Announcer voice: short recorded lines in audio/voice (made with Piper text-to-speech).
+// Announcer voice: Kenney's "Voiceover Pack: Fighter" (CC0), in audio/voice.
 const Announcer = (() => {
-  const LINES = ["jan", "ken", "pon", "win", "crit", "lose", "draw", "nohand", "boss1", "boss2", "boss3",
-                 "defeated", "levelup", "victory", "gameover", "begin"];
+  const LINES = ["boss1", "boss2", "boss3", "begin", "jan", "ken", "pon", "win", "lose", "draw",
+                 "combo", "flawless", "winner", "gameover"];
   const clips = {};
   let enabled = true, current = null;
   for (const id of LINES){ const a = new Audio(`audio/voice/${id}.mp3`); a.preload = "auto"; clips[id] = a; }
 
-  const READY = false;                                // off until the recorded voice pack is added
   function say(id){
-    if (!READY || !enabled || !clips[id]) return;
+    if (!enabled || !clips[id]) return;
     if (current){ current.pause(); current.currentTime = 0; }      // a new line cuts the old one
     current = clips[id]; current.currentTime = 0; current.volume = .95;
     current.play().catch(() => {});                                // browser may block sound until the first click

@@ -100,7 +100,7 @@ The API key is saved only in your own browser. It is not in this code.
 | `js/game.js` | Game rules, bosses, charms, scores |
 | `js/world.js` | Background, boss sprites and effects |
 | `js/audio.js` | Sound effects and the announcer |
-| `audio/voice/` | Announcer lines (Piper text-to-speech, voice "ryan", CC BY-NC-SA 4.0) |
+| `audio/voice/` | Announcer voice: "Voiceover Pack: Fighter" by Kenney (kenney.nl), CC0 |
 
 ## Limitations
 

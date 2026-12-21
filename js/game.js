@@ -253,7 +253,7 @@
   }
 
   async function enterStage(i){
-    phase = "intro"; run.stage = i;
+    phase = "intro"; run.stage = i; run.hurtThisStage = false;
     boss = Object.assign({}, BOSSES[i]); boss.hpNow = boss.hp;
     ctx = { round: 1, playerLast: null, bossLost: false };
     $("bossName").textContent = boss.name; $("bossTitle").textContent = boss.title; $("bossKanji").textContent = boss.kanji;
@@ -275,9 +275,9 @@
     if (phase !== "idle") return;
     if (isDemo() && !demoMove) toast("Demo mode: press 1, 2 or 3 to choose your move.");
     phase = "chant"; World.windup(true); guide("Get ready. Make your hand shape...");
-    showChant("じゃん", "Rock..."); Sfx.play("jan"); Announcer.say("jan"); await sleep(650);
-    showChant("けん", "Paper..."); Sfx.play("ken"); Announcer.say("ken"); await sleep(650);
-    showChant("ぽん!", "Scissors... SHOW!", true); Sfx.play("pon"); Announcer.say("pon");
+    showChant("じゃん", "3..."); Sfx.play("jan"); Announcer.say("jan"); await sleep(650);
+    showChant("けん", "2..."); Sfx.play("ken"); Announcer.say("ken"); await sleep(650);
+    showChant("ぽん!", "1... SHOW!", true); Sfx.play("pon"); Announcer.say("pon");
     samples = []; lastSampleAt = 0; phase = "read"; guide("Show your hand to the camera NOW!", "now");
     const recent = liveDets()[0]; if (recent && performance.now() - Detector.state.at < 350) samples.push(recent);
     await sleep(900);
@@ -295,7 +295,7 @@
       move = Object.keys(score).sort((a, b) => score[b] - score[a])[0]; conf = top[move];
     }
     if (!move){
-      Sfx.play("miss"); Announcer.say("nohand"); const b = World.bossPoint();
+      Sfx.play("miss"); const b = World.bossPoint();
       popup(`<span class="num">?</span><small>No hand seen on pon</small>`, b.x, b.y, "miss");
       log("No hand seen on <b>pon</b>. The spirit waits. Show your hand and try again.");
       phase = "idle"; guide("No hand seen. Keep your hand in the camera box, then press Space again.", "warn"); return;
@@ -311,7 +311,7 @@
     const b = World.bossPoint(), me = heroPoint();
     const you = INFO[move], them = INFO[bossMove];
     log(`You: ${you.name}. ${boss.name}: ${them.name}.`);
-    showClash(move, bossMove, outcome, crit); Announcer.say(crit ? "crit" : outcome);
+    showClash(move, bossMove, outcome, crit); Announcer.say(outcome);
     await sleep(700);
 
     if (outcome === "win"){
@@ -320,6 +320,7 @@
       if (crit) dmg *= has("ki") ? 2.5 : 1.8;
       dmg = Math.round(dmg);
       boss.hpNow -= dmg; run.combo++; run.bestCombo = Math.max(run.bestCombo, run.combo);
+      if (run.combo === 3 || run.combo === 5) setTimeout(() => Announcer.say("combo"), 1400);
       run.score += dmg + (crit ? 50 : 0) + run.combo * 5;
       World.hit(crit); Sfx.play(crit ? "crit" : "hit");
       if (crit){ run.crits++; flash(); shake();
@@ -331,7 +332,7 @@
       gainXp(crit ? 18 : 12);
     } else if (outcome === "lose"){
       let dmg = Math.round(boss.atk * rand(.9, 1.15) * (has("bell") ? .7 : 1));
-      run.hp -= dmg; run.combo = 0;
+      run.hp -= dmg; run.combo = 0; run.hurtThisStage = true;
       World.attack(); Sfx.play("hurt"); flash(true); shake();
       const h = $("hero"); h.classList.remove("hurt"); void h.offsetWidth; h.classList.add("hurt");
       setTimeout(() => popup(`<span class="tag">痛</span><span class="num">-${dmg}</span>`, me.x, me.y, "hurt"), 300);
@@ -360,14 +361,14 @@
     run.xp += n;
     while (run.xp >= xpNeed()){
       run.xp -= xpNeed(); run.level++; run.maxHp += 12; run.hp = Math.min(run.maxHp, run.hp + Math.round(run.maxHp * .25));
-      Sfx.play("level"); setTimeout(() => Announcer.say("levelup"), 2100); const me = heroPoint();
+      Sfx.play("level"); const me = heroPoint();
       setTimeout(() => popup(`<span class="tag">Level up!</span><span class="num">Lv ${run.level}</span>`, me.x, me.y - 60, "heal"), 500);
       log(`<b>Level up!</b> You are now level ${run.level}. Max HP +12, and you heal a little.`);
     }
   }
 
   async function bossDefeated(){
-    phase = "resolve"; World.defeat(); Sfx.play("win"); Announcer.say("defeated");
+    phase = "resolve"; World.defeat(); Sfx.play("win"); Announcer.say(run.hurtThisStage ? "winner" : "flawless");
     run.beaten++; run.score += 500 * (run.stage + 1);
     log(`<b>${boss.name} is defeated!</b>`);
     gainXp(50 * (run.stage + 1)); renderHud(); renderPath();
@@ -397,7 +398,7 @@
   }
 
   function endGame(won){
-    phase = "end"; Announcer.say(won ? "victory" : "gameover");
+    phase = "end"; Announcer.say(won ? "winner" : "gameover");
     if (won) run.score += Math.max(0, run.hp) * 2;
     const prevBest = best(); if (run.score > prevBest) localStorage.setItem("yokaiDuel.best", run.score);
     Sfx.play(won ? "win" : "lose");
