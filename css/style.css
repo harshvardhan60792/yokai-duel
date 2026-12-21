@@ -110,12 +110,12 @@ kbd{font:13px var(--px);border:1px solid currentColor;border-bottom-width:2px;pa
 .cmd ul{list-style:none;display:grid;gap:4px}
 .cmd li{display:grid;grid-template-columns:22px 52px 1fr auto;align-items:center;gap:8px;padding:3px 8px;font-size:19px;color:var(--muted)}
 .cmd li .cur{visibility:hidden;color:var(--gold)}
-.cmd li .k{font:30px/1 var(--display);color:rgba(239,230,210,.3)}
+.cmd li .k{font:28px/1 var(--display);opacity:.4}
 .cmd li .el{font-size:14px}
 .cmd li.on{color:var(--washi);background:linear-gradient(90deg,rgba(242,193,78,.18),transparent 80%)}
 .cmd li.on .cur{visibility:visible;animation:nudge .6s steps(2) infinite}
 @keyframes nudge{50%{transform:translateX(4px)}}
-.cmd li.on .k{color:var(--gold);text-shadow:2px 2px 0 var(--verm)}
+.cmd li.on .k{opacity:1}
 .cmd li.on .pct{color:var(--gold)}
 .focus{margin-top:10px;display:flex;align-items:center;gap:12px;font-size:15px}
 .focus .bar{flex:1;height:12px;border:2px solid var(--washi);position:relative;background:rgba(239,230,210,.1)}
@@ -223,3 +223,49 @@ body.menu .hud{visibility:hidden}
 .settings .engines .check input{margin-top:3px;flex:none}
 .settings .engines small{margin-top:2px}
 .settings fieldset.rf:disabled{opacity:.4}
+
+/* ---------- "what to do now" line ---------- */
+.guide{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:8;pointer-events:none;white-space:nowrap;
+  font-size:22px;color:var(--ink);background:var(--gold);padding:8px 22px;border-radius:4px;box-shadow:0 0 0 3px var(--ink),5px 6px 0 3px rgba(0,0,0,.45)}
+.guide.now{background:var(--verm);color:var(--washi);font-size:28px;animation:blink .35s steps(2) infinite}
+.guide.warn{background:var(--washi)}
+@keyframes blink{50%{transform:translateX(-50%) scale(1.05)}}
+
+/* ---------- round result card ---------- */
+.clash{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:9;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  gap:10px 26px;padding:22px 34px 18px;min-width:min(560px,90vw);background:var(--box);border:3px solid var(--washi);border-radius:6px;text-align:center;
+  box-shadow:0 0 0 3px var(--ink),8px 10px 0 4px rgba(0,0,0,.5);animation:clashIn .35s cubic-bezier(.2,1.4,.4,1)}
+.clash[hidden]{display:none}
+@keyframes clashIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.clash .side{display:grid;justify-items:center;gap:2px;padding:8px 10px;border-radius:4px;border:2px solid transparent}
+.clash .side small{font-size:16px;color:var(--muted)}
+.clash .side b{font:24px var(--display);font-weight:400}
+.clash .hand{font-size:88px;line-height:1.05}
+.clash .you .hand{animation:fromL .4s cubic-bezier(.2,1.4,.4,1)}
+.clash .foe .hand{transform:scaleX(-1);animation:fromR .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fromL{from{transform:translateX(-80px);opacity:0}}
+@keyframes fromR{from{transform:scaleX(-1) translateX(-80px);opacity:0}}
+.clash .side.best{border-color:var(--gold);background:rgba(242,193,78,.1)}
+.clash .vs{font:30px var(--display);color:var(--verm)}
+.clash .verdict{grid-column:1/-1;font:44px/1.1 var(--display);margin-top:6px;animation:stamp .3s .25s both cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:scale(2);opacity:0}}
+.clash.win .verdict{color:var(--gold);text-shadow:4px 4px 0 var(--verm)}
+.clash.lose .verdict{color:var(--verm);text-shadow:4px 4px 0 var(--ink)}
+.clash.draw .verdict{color:var(--washi)}
+.clash.lose{border-color:var(--verm)} .clash.win{border-color:var(--gold)}
+.clash .why{grid-column:1/-1;font-size:18px;color:var(--washi)}
+.clash .res{grid-column:1/-1;font-size:18px;color:var(--fox);min-height:25px}
+
+/* ---------- how to play ---------- */
+.howto-card{max-width:720px;width:92vw;padding:26px 34px;text-align:left}
+.howto-card h2{font:36px var(--display);margin-bottom:8px}
+.howto-card .lead{margin:0 0 16px;max-width:none}
+.steps{display:grid;gap:12px;margin:0 0 18px 26px;font-size:18px}
+.steps li::marker{color:var(--gold);font-family:var(--display)}
+.steps b{color:var(--gold);font-weight:400}
+.steps .jp{color:var(--washi)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rules span{border:2px solid rgba(239,230,210,.35);border-radius:4px;padding:6px 12px;font-size:17px}
+.tips{list-style:none;display:grid;gap:6px;font-size:15px;color:var(--muted);border-top:1px dashed rgba(239,230,210,.3);padding-top:14px;margin-bottom:20px}
+.tips b{color:var(--washi);font-weight:400}
+#howtoBtn{display:block;margin:0 auto}

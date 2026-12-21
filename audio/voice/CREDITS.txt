@@ -1,0 +1,4 @@
+Announcer lines made with Piper text-to-speech (github.com/rhasspy/piper),
+voice "en-us-ryan-high", trained on the RyanSpeech dataset.
+Voice licence: CC BY-NC-SA 4.0 (non-commercial use, with credit).
+A deeper pitch, compression and an arena echo were added with ffmpeg.

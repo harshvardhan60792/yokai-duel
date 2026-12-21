@@ -60,10 +60,12 @@ So the game works for anyone, without our API key or internet service:
 - Each boss has a habit (a move pattern). Spot it to win.
 - After each boss you pick one charm (power-up).
 - XP, levels, combos and a saved high score.
+- A fighting-game style announcer calls the countdown, results and boss rounds.
+- A big result card after every round shows your hand, the spirit's hand and who won.
 
 ## How to run
 
-**Just play:** open the live game link, allow the camera, press **Enter**, then **Space** to duel.
+**Just play:** open the live game link, allow the camera and press **Enter**. A short How to play screen explains the rules. Then press **Space** to duel.
 It uses the in-browser hand reader by default.
 
 **With our Roboflow model:**
@@ -97,7 +99,8 @@ The API key is saved only in your own browser. It is not in this code.
 | `vendor/mediapipe/` | MediaPipe library and hand model (Apache 2.0, by Google) |
 | `js/game.js` | Game rules, bosses, charms, scores |
 | `js/world.js` | Background, boss sprites and effects |
-| `js/audio.js` | Sound effects |
+| `js/audio.js` | Sound effects and the announcer |
+| `audio/voice/` | Announcer lines (Piper text-to-speech, voice "ryan", CC BY-NC-SA 4.0) |
 
 ## Limitations
 

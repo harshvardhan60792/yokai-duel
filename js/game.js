@@ -11,7 +11,7 @@
   const BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };          // key beats value
   const counterOf = m => MOVES.find(k => BEATS[k] === m);                         // the move that beats m
   const INFO = {
-    rock: { k: "石", el: "Earth" }, paper: { k: "紙", el: "Wind" }, scissors: { k: "鋏", el: "Blade" },
+    rock: { k: "石", name: "Rock", e: "✊" }, paper: { k: "紙", name: "Paper", e: "✋" }, scissors: { k: "鋏", name: "Scissors", e: "✌️" },
   };
   const weighted = w => { let r = Math.random(), s = 0; for (const m of MOVES){ s += w[m]; if (r < s) return m; } return "rock"; };
 
@@ -34,9 +34,9 @@
   ];
 
   const CHARMS = [
-    { id: "stone",   k: "石", name: "Stone heart",   desc: "Earth hits deal ×1.6 damage." },
+    { id: "stone",   k: "石", name: "Stone heart",   desc: "Winning with Rock deals ×1.6 damage." },
     { id: "lantern", k: "灯", name: "Paper lantern", desc: "Heal 12 HP on every draw." },
-    { id: "twin",    k: "双", name: "Twin edge",     desc: "Blade lands critical hits from 80% sure." },
+    { id: "twin",    k: "双", name: "Twin edge",     desc: "Scissors land critical hits from 80% sure." },
     { id: "mask",    k: "面", name: "Fox mask",      desc: "Draws still deal 15 damage." },
     { id: "bell",    k: "鈴", name: "Iron bell",     desc: "Take 30% less damage." },
     { id: "ki",      k: "気", name: "Ki surge",      desc: "Critical hits deal ×2.5 instead of ×1.8." },
@@ -45,7 +45,7 @@
   // ---------------- settings (saved in this browser only) ----------------
   const SKEY = "yokaiDuel.settings";
   const saved = JSON.parse(localStorage.getItem(SKEY) || "{}");
-  const settings = Object.assign({ modelId: YD_CONFIG.MODEL_ID || "", apiKey: "", engine: "browser", thermal: true, sound: true }, saved);
+  const settings = Object.assign({ modelId: YD_CONFIG.MODEL_ID || "", apiKey: "", engine: "browser", thermal: true, sound: true, voice: true }, saved);
   if (!saved.engine) settings.engine = saved.demo ? "demo" : (saved.modelId && saved.apiKey) ? "roboflow" : "browser";
   delete settings.demo;
   // if Roboflow stops answering mid-game, switch to the in-browser model until Settings are saved again
@@ -54,7 +54,8 @@
   const isDemo = () => settings.engine === "demo";
   const ENGINE_TAG = { roboflow: "Roboflow", browser: "In-browser", demo: "Demo mode" };
   const saveSettings = () => localStorage.setItem(SKEY, JSON.stringify(settings));
-  Sfx.enabled = settings.sound;
+  const applySound = () => { Sfx.enabled = settings.sound; Announcer.enabled = settings.sound && settings.voice; };
+  applySound();
   const best = () => +localStorage.getItem("yokaiDuel.best") || 0;
 
   // ---------------- run state ----------------
@@ -129,7 +130,7 @@
       cc.strokeStyle = sure ? "#F2C14E" : "#EFE6D2"; cc.lineWidth = 2;
       cc.strokeRect((x - w / 2) * CW, (y - h / 2) * CH, w * CW, h * CH);
       cc.fillStyle = sure ? "#F2C14E" : "#EFE6D2"; cc.fillRect((x - w / 2) * CW, (y - h / 2) * CH - 9, 44, 9);
-      cc.fillStyle = "#0E0B14"; cc.font = "8px monospace"; cc.fillText(`${INFO[d.move].el} ${Math.round(d.conf * 100)}`, (x - w / 2) * CW + 2, (y - h / 2) * CH - 2);
+      cc.fillStyle = "#0E0B14"; cc.font = "8px monospace"; cc.fillText(`${INFO[d.move].name} ${Math.round(d.conf * 100)}`, (x - w / 2) * CW + 2, (y - h / 2) * CH - 2);
     }
   }
 
@@ -216,7 +217,34 @@
   function show(id, on){ $(id).classList.toggle("hidden", !on);
     document.body.classList.toggle("menu", !$("title").classList.contains("hidden") || !$("end").classList.contains("hidden")); }
 
+  // ---------------- "what to do now" line + round result card ----------------
+  function guide(text, cls = ""){
+    const g = $("guide");
+    if (text === undefined) text = isDemo() ? "Press 1, 2 or 3 to pick a move, then press Space" : "Press Space (or click Duel) to start the round";
+    g.textContent = text; g.className = "guide " + cls; g.hidden = !text;
+  }
+  const VERDICT = { win: "You win!", lose: "You lose", draw: "Draw" };
+  function showClash(move, bossMove, outcome, crit){
+    const c = $("clash"), you = INFO[move], them = INFO[bossMove];
+    const why = outcome === "draw" ? `You both chose ${you.name}` : outcome === "win" ? `${you.name} beats ${them.name}` : `${them.name} beats ${you.name}`;
+    c.className = "clash " + outcome;
+    c.innerHTML = `<div class="side you ${outcome === "win" ? "best" : ""}"><small>You</small><span class="hand">${you.e}</span><b>${you.name}</b></div>
+      <div class="vs">VS</div>
+      <div class="side foe ${outcome === "lose" ? "best" : ""}"><small>${boss.name}</small><span class="hand">${them.e}</span><b>${them.name}</b></div>
+      <div class="verdict">${crit ? "Critical hit!" : VERDICT[outcome]}</div>
+      <div class="why">${why}.</div><div class="res" id="clashRes"></div>`;
+    c.hidden = false;
+  }
+  function clashResult(text){ const r = $("clashRes"); if (r) r.textContent = text; }
+  function hideClash(){ $("clash").hidden = true; }
+
+  // ---------------- how to play ----------------
+  let afterHowto = null;
+  function openHowto(then){ afterHowto = then || null; show("howto", true); $("howtoBtn").focus(); }
+  function closeHowto(){ show("howto", false); localStorage.setItem("yokaiDuel.howto", "1"); const f = afterHowto; afterHowto = null; if (f) f(); }
+
   async function startRun(){
+    if (!localStorage.getItem("yokaiDuel.howto")) return openHowto(startRun);
     if (settings.engine === "roboflow" && (!settings.modelId || !settings.apiKey)){ openSettings(); toast("Add your model ID and API key first, or choose the in-browser model."); return; }
     if (engine() === "browser" && LocalHands.info.status === "failed"){ openSettings(); toast(LocalHands.info.error); return; }
     Sfx.unlock(); newRun(); show("title", false); show("end", false);
@@ -230,12 +258,12 @@
     ctx = { round: 1, playerLast: null, bossLost: false };
     $("bossName").textContent = boss.name; $("bossTitle").textContent = boss.title; $("bossKanji").textContent = boss.kanji;
     renderPath(); renderHud();
-    World.setBoss(boss); Sfx.play("boss");
+    World.setBoss(boss); Sfx.play("boss"); Announcer.say("boss" + (i + 1));
     $("bannerK").textContent = boss.kanji; $("bannerSmall").textContent = `Spirit ${i + 1} of ${BOSSES.length}`;
     $("bannerBig").textContent = `${boss.name}, ${boss.title}`;
-    show("banner", true); await sleep(1900); show("banner", false);
+    show("banner", true); await sleep(2700); show("banner", false); Announcer.say("begin");
     log(`${boss.name} appears. Press <b>Space</b> to duel.`);
-    phase = "idle";
+    phase = "idle"; guide();
   }
 
   function showChant(kana, romaji, pon){
@@ -246,17 +274,17 @@
   async function duel(){
     if (phase !== "idle") return;
     if (isDemo() && !demoMove) toast("Demo mode: press 1, 2 or 3 to choose your move.");
-    phase = "chant"; World.windup(true);
-    showChant("じゃん", "jan"); Sfx.play("jan"); await sleep(520);
-    showChant("けん", "ken"); Sfx.play("ken"); await sleep(520);
-    showChant("ぽん!", "pon!", true); Sfx.play("pon");
-    samples = []; lastSampleAt = 0; phase = "read";
+    phase = "chant"; World.windup(true); guide("Get ready. Make your hand shape...");
+    showChant("じゃん", "Rock..."); Sfx.play("jan"); Announcer.say("jan"); await sleep(650);
+    showChant("けん", "Paper..."); Sfx.play("ken"); Announcer.say("ken"); await sleep(650);
+    showChant("ぽん!", "Scissors... SHOW!", true); Sfx.play("pon"); Announcer.say("pon");
+    samples = []; lastSampleAt = 0; phase = "read"; guide("Show your hand to the camera NOW!", "now");
     const recent = liveDets()[0]; if (recent && performance.now() - Detector.state.at < 350) samples.push(recent);
     await sleep(900);
     // the model may be slow: wait a little longer for at least one answer
     const until = performance.now() + 1200;
     while (!samples.length && performance.now() < until && !isDemo()) await sleep(60);
-    phase = "resolve"; World.windup(false);
+    phase = "resolve"; World.windup(false); guide("");
     $("chant").innerHTML = "";
 
     let move = null, conf = 0;
@@ -267,10 +295,10 @@
       move = Object.keys(score).sort((a, b) => score[b] - score[a])[0]; conf = top[move];
     }
     if (!move){
-      Sfx.play("miss"); const b = World.bossPoint();
+      Sfx.play("miss"); Announcer.say("nohand"); const b = World.bossPoint();
       popup(`<span class="num">?</span><small>No hand seen on pon</small>`, b.x, b.y, "miss");
       log("No hand seen on <b>pon</b>. The spirit waits. Show your hand and try again.");
-      phase = "idle"; return;
+      phase = "idle"; guide("No hand seen. Keep your hand in the camera box, then press Space again.", "warn"); return;
     }
     await resolve(move, conf);
   }
@@ -282,9 +310,9 @@
     const crit = outcome === "win" && conf >= critLineFor(move);
     const b = World.bossPoint(), me = heroPoint();
     const you = INFO[move], them = INFO[bossMove];
-    log(`You throw ${you.k} ${you.el} (${Math.round(conf * 100)}% sure). ${boss.name} throws ${them.k} ${them.el}.`);
-    popup(`<span class="tag">${them.k}</span>`, b.x, b.y - window.innerHeight * .2, "miss");
-    await sleep(380);
+    log(`You: ${you.name}. ${boss.name}: ${them.name}.`);
+    showClash(move, bossMove, outcome, crit); Announcer.say(crit ? "crit" : outcome);
+    await sleep(700);
 
     if (outcome === "win"){
       let dmg = (30 + 6 * (run.level - 1)) * rand(.9, 1.1) * (1 + .1 * Math.min(run.combo, 5));
@@ -296,9 +324,10 @@
       World.hit(crit); Sfx.play(crit ? "crit" : "hit");
       if (crit){ run.crits++; flash(); shake();
         popup(`<span class="tag">会心!</span><span class="num">${dmg}</span><small>Critical, ${Math.round(conf * 100)}% sure</small>`, b.x, b.y);
-        log(`${you.el} beats ${them.el}. <b>Critical hit!</b>`); }
-      else { popup(`<span class="num">${dmg}</span><small>${you.el} beats ${them.el}</small>`, b.x, b.y);
-        log(`${you.el} beats ${them.el}.${conf < critLineFor(move) ? " Hold steadier for a critical." : ""}`); }
+        log(`${you.name} beats ${them.name}. <b>Critical hit!</b>`); }
+      else { popup(`<span class="num">${dmg}</span><small>damage</small>`, b.x, b.y);
+        log(`${you.name} beats ${them.name}.${conf < critLineFor(move) ? " Hold steadier for a critical." : ""}`); }
+      clashResult(`${boss.name} loses ${dmg} HP${crit ? " (critical hit!)" : ""}`);
       gainXp(crit ? 18 : 12);
     } else if (outcome === "lose"){
       let dmg = Math.round(boss.atk * rand(.9, 1.15) * (has("bell") ? .7 : 1));
@@ -306,36 +335,39 @@
       World.attack(); Sfx.play("hurt"); flash(true); shake();
       const h = $("hero"); h.classList.remove("hurt"); void h.offsetWidth; h.classList.add("hurt");
       setTimeout(() => popup(`<span class="tag">痛</span><span class="num">-${dmg}</span>`, me.x, me.y, "hurt"), 300);
-      log(`${them.el} beats ${you.el}. ${boss.name} strikes for ${dmg}.`);
+      log(`${them.name} beats ${you.name}. ${boss.name} strikes for ${dmg}.`);
+      clashResult(`You lose ${dmg} HP`);
     } else {
       Sfx.play("draw"); let extra = "";
       if (has("lantern")){ const heal = Math.min(12, run.maxHp - run.hp); run.hp += heal; if (heal) popup(`<span class="num">+${heal}</span>`, me.x, me.y, "heal"); extra += " The lantern heals you."; }
       if (has("mask")){ boss.hpNow -= 15; World.hit(false); popup(`<span class="num">15</span><small>Fox mask</small>`, b.x, b.y); extra += " The fox mask still bites."; }
       if (!has("lantern") && !has("mask")) popup(`<span class="num">Draw</span>`, b.x, b.y, "miss");
-      log(`Both threw ${you.el}. A draw.${extra}`);
+      log(`Both threw ${you.name}. A draw.${extra}`);
+      clashResult(extra ? extra.trim() : "Nobody gets hurt. Go again.");
     }
 
     ctx.playerLast = move; ctx.bossLost = outcome === "win"; ctx.round++;
     renderHud();
-    await sleep(900);
+    await sleep(1900);
+    hideClash();
 
     if (boss.hpNow <= 0) return bossDefeated();
     if (run.hp <= 0) return endGame(false);
-    phase = "idle";
+    phase = "idle"; guide();
   }
 
   function gainXp(n){
     run.xp += n;
     while (run.xp >= xpNeed()){
       run.xp -= xpNeed(); run.level++; run.maxHp += 12; run.hp = Math.min(run.maxHp, run.hp + Math.round(run.maxHp * .25));
-      Sfx.play("level"); const me = heroPoint();
+      Sfx.play("level"); setTimeout(() => Announcer.say("levelup"), 2100); const me = heroPoint();
       setTimeout(() => popup(`<span class="tag">Level up!</span><span class="num">Lv ${run.level}</span>`, me.x, me.y - 60, "heal"), 500);
       log(`<b>Level up!</b> You are now level ${run.level}. Max HP +12, and you heal a little.`);
     }
   }
 
   async function bossDefeated(){
-    phase = "resolve"; World.defeat(); Sfx.play("win");
+    phase = "resolve"; World.defeat(); Sfx.play("win"); Announcer.say("defeated");
     run.beaten++; run.score += 500 * (run.stage + 1);
     log(`<b>${boss.name} is defeated!</b>`);
     gainXp(50 * (run.stage + 1)); renderHud(); renderPath();
@@ -365,7 +397,7 @@
   }
 
   function endGame(won){
-    phase = "end";
+    phase = "end"; Announcer.say(won ? "victory" : "gameover");
     if (won) run.score += Math.max(0, run.hp) * 2;
     const prevBest = best(); if (run.score > prevBest) localStorage.setItem("yokaiDuel.best", run.score);
     Sfx.play(won ? "win" : "lose");
@@ -407,16 +439,16 @@
   function openSettings(){
     $("fModel").value = settings.modelId; $("fKey").value = settings.apiKey;
     document.querySelector(`input[name=engine][value=${settings.engine}]`).checked = true; syncEngineForm();
-    $("fThermal").checked = settings.thermal; $("fSound").checked = settings.sound;
+    $("fThermal").checked = settings.thermal; $("fSound").checked = settings.sound; $("fVoice").checked = settings.voice;
     $("testLine").textContent = ""; $("testLine").classList.remove("bad");
     if (!dlg.open) dlg.showModal();
   }
   const formEngine = () => document.querySelector("input[name=engine]:checked").value;
   function syncEngineForm(){ $("rfFields").disabled = formEngine() !== "roboflow"; $("testLine").textContent = ""; }
   document.querySelectorAll("input[name=engine]").forEach(r => r.onchange = syncEngineForm);
-  function readForm(){ return { modelId: $("fModel").value.trim(), apiKey: $("fKey").value.trim(), engine: formEngine(), thermal: $("fThermal").checked, sound: $("fSound").checked }; }
+  function readForm(){ return { modelId: $("fModel").value.trim(), apiKey: $("fKey").value.trim(), engine: formEngine(), thermal: $("fThermal").checked, sound: $("fSound").checked, voice: $("fVoice").checked }; }
   $("settingsForm").addEventListener("submit", () => {
-    Object.assign(settings, readForm()); saveSettings(); Sfx.enabled = settings.sound;
+    Object.assign(settings, readForm()); saveSettings(); applySound();
     $("soundBtn").classList.toggle("off", !settings.sound);
     Detector.state.error = null; Detector.state.errStreak = 0; Detector.state.backoffUntil = 0; lastErrorShown = ""; fallback = false;
     updateModeLine(); if (!isDemo()) startCamera();
@@ -430,19 +462,21 @@
     catch (e){ line.textContent = e.message; line.classList.add("bad"); }
   };
   $("settingsBtn").onclick = openSettings; $("titleSettingsBtn").onclick = openSettings;
-  $("soundBtn").onclick = () => { settings.sound = !settings.sound; Sfx.enabled = settings.sound; saveSettings(); $("soundBtn").classList.toggle("off", !settings.sound); };
+  $("soundBtn").onclick = () => { settings.sound = !settings.sound; applySound(); saveSettings(); $("soundBtn").classList.toggle("off", !settings.sound); };
   $("soundBtn").classList.toggle("off", !settings.sound);
+  $("howtoBtn").onclick = closeHowto; $("titleHowtoBtn").onclick = () => openHowto(); $("helpBtn").onclick = () => openHowto();
   $("startBtn").onclick = startRun; $("againBtn").onclick = startRun; $("duelBtn").onclick = duel;
 
   addEventListener("keydown", e => {
     if (dlg.open || e.target.tagName === "INPUT") return;
     const k = e.key.toLowerCase();
+    if (!$("howto").classList.contains("hidden")){ if (k === "enter" || k === " " || k === "escape"){ e.preventDefault(); closeHowto(); } return; }
     if (k === " "){ e.preventDefault(); duel(); }
     else if (k === "enter"){ if (phase === "title" || phase === "end"){ e.preventDefault(); startRun(); } }
     else if (["1", "2", "3"].includes(k)){
       const i = +k - 1;
       if (phase === "charm") chooseCharm(i);
-      else if (isDemo()){ demoMove = MOVES[i]; Sfx.play("select"); }
+      else if (isDemo()){ demoMove = MOVES[i]; Sfx.play("select"); if (phase === "idle") guide(`You picked ${INFO[demoMove].name}. Press Space to duel`); }
     }
     else if (k === "s"){ e.preventDefault(); openSettings(); }
     else if (k === "m") $("soundBtn").click();
