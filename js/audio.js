@@ -55,8 +55,9 @@ const Announcer = (() => {
   let enabled = true, current = null;
   for (const id of LINES){ const a = new Audio(`audio/voice/${id}.mp3`); a.preload = "auto"; clips[id] = a; }
 
+  const READY = false;                                // off until the recorded voice pack is added
   function say(id){
-    if (!enabled || !clips[id]) return;
+    if (!READY || !enabled || !clips[id]) return;
     if (current){ current.pause(); current.currentTime = 0; }      // a new line cuts the old one
     current = clips[id]; current.currentTime = 0; current.volume = .95;
     current.play().catch(() => {});                                // browser may block sound until the first click
