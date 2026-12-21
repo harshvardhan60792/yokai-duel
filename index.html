@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yokai Duel: a hand-gesture RPG</title>
+<meta name="description" content="Fight three yokai with rock, paper and scissors, read from your webcam by a YOLO model trained on Roboflow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="world"></canvas>
+
+<!-- ================= battle HUD ================= -->
+<div class="hud" id="hud">
+  <header class="top">
+    <div class="win path" id="path"></div>
+    <div class="top-right">
+      <div class="win lvl">
+        <div class="row"><span>Shrine climber</span><span class="lv" id="lvl">Lv 1</span></div>
+        <div class="xp"><i id="xpBar"></i></div>
+        <div class="row"><small id="xpText">XP 0 / 120</small><small id="scoreText">Score 0</small></div>
+      </div>
+      <div class="tools">
+        <button class="tool" id="soundBtn" aria-label="Sound on (M)" title="Sound (M)">♪</button>
+        <button class="tool" id="settingsBtn" aria-label="Settings (S)" title="Settings (S)">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="mid">
+    <div class="win plate" id="plate">
+      <div class="name"><h2><span id="bossName">Boss</span><small id="bossTitle"></small></h2><span class="kanji" id="bossKanji"></span></div>
+      <div class="hp"><i class="lag" id="bossLag"></i><i class="cur" id="bossHp"></i></div>
+      <div class="nums"><span id="bossNum">HP</span><span id="roundText">Round 1</span></div>
+      <p class="habit" id="habit"></p>
+    </div>
+    <div class="chant" id="chant" aria-live="assertive"></div>
+    <div id="popups"></div>
+  </section>
+
+  <footer class="bottom">
+    <div class="win hero" id="hero">
+      <div class="cam-wrap">
+        <canvas id="cam" width="160" height="120"></canvas>
+        <span class="cam-tag" id="camTag">Camera starting</span>
+      </div>
+      <div class="who"><span>You</span><b id="heroLv">Lv 1</b></div>
+      <div class="hp"><i class="lag" id="heroLag"></i><i class="cur" id="heroHp"></i></div>
+      <div class="small"><span id="heroNum">HP 100 / 100</span><span id="comboText">Combo 0</span></div>
+      <div class="ki"><i id="kiBar"></i></div>
+    </div>
+
+    <div class="win cmd">
+      <h3 id="cmdTitle">Your move, read by the model</h3>
+      <ul id="moves">
+        <li data-move="rock"><span class="cur">▶</span><span class="k">石</span><span>Earth <span class="el">rock</span></span><span class="pct">0%</span></li>
+        <li data-move="paper"><span class="cur">▶</span><span class="k">紙</span><span>Wind <span class="el">paper</span></span><span class="pct">0%</span></li>
+        <li data-move="scissors"><span class="cur">▶</span><span class="k">鋏</span><span>Blade <span class="el">scissors</span></span><span class="pct">0%</span></li>
+      </ul>
+      <div class="focus"><span>Focus</span><div class="bar"><i id="focusBar"></i><em id="critLine"></em></div><b id="focusText">Show your hand</b></div>
+      <div class="actions">
+        <button class="btn primary" id="duelBtn">Duel <kbd>Space</kbd></button>
+        <p class="tip" id="tip">Hold your gesture steady past the red line for a critical hit.</p>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="win log" id="log" aria-live="polite"></div>
+      <div class="win charms" id="charms"></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= overlays ================= -->
+<section class="overlay" id="title">
+  <div class="title-card">
+    <div class="logo"><span class="logo-k">妖怪</span><h1>Yokai Duel</h1></div>
+    <p class="lead">Climb the shrine and beat three spirits with rock, paper and scissors. Your hand is read live by a YOLO26 model trained on Roboflow.</p>
+    <div class="title-actions">
+      <button class="btn primary big" id="startBtn">Begin the climb <kbd>Enter</kbd></button>
+      <button class="btn" id="titleSettingsBtn">Settings</button>
+    </div>
+    <p class="mode" id="modeLine"></p>
+    <dl class="model-card" id="modelCard"></dl>
+    <ul class="how">
+      <li><b>じゃん けん ぽん!</b> Press Space, then show your move on <b>pon</b>.</li>
+      <li><b>Earth</b> 石 beats Blade, <b>Blade</b> 鋏 beats Wind, <b>Wind</b> 紙 beats Earth.</li>
+      <li>A steady, clear gesture makes the model more sure. Past the red line it lands a <b>critical hit</b>.</li>
+      <li>Every spirit has a habit. Watch for it.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="overlay hidden" id="banner"><div class="banner-in"><span class="b-k" id="bannerK"></span><div><small id="bannerSmall"></small><h2 id="bannerBig"></h2></div></div></section>
+
+<section class="overlay hidden" id="charmPick">
+  <div class="pick-card">
+    <h2 id="pickTitle">Choose a charm</h2>
+    <p class="lead" id="pickLead"></p>
+    <div class="pick-row" id="pickRow"></div>
+  </div>
+</section>
+
+<section class="overlay hidden" id="end">
+  <div class="end-card">
+    <span class="end-k" id="endK"></span>
+    <h2 id="endTitle"></h2>
+    <p class="lead" id="endLead"></p>
+    <dl class="stats" id="endStats"></dl>
+    <button class="btn primary big" id="againBtn">Climb again <kbd>Enter</kbd></button>
+  </div>
+</section>
+
+<dialog class="win settings" id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <label>Roboflow model ID
+      <input id="fModel" placeholder="rock-paper-scissors-ab12c/1" autocomplete="off" spellcheck="false">
+      <small>On Roboflow: open your trained model, then copy the model ID (project name / version number).</small>
+    </label>
+    <label>Roboflow API key
+      <input id="fKey" type="password" placeholder="Paste your private API key" autocomplete="off" spellcheck="false">
+      <small>Saved only in this browser. It is never put in the code or on GitHub.</small>
+    </label>
+    <label class="check"><input type="checkbox" id="fDemo"> Demo mode: pick moves with keys 1, 2, 3 instead of the model</label>
+    <label class="check"><input type="checkbox" id="fThermal"> Thermal look for the camera</label>
+    <label class="check"><input type="checkbox" id="fSound"> Sound effects</label>
+    <p class="test-line" id="testLine"></p>
+    <div class="row-btns">
+      <button type="button" class="btn" id="testBtn">Test connection</button>
+      <button type="submit" class="btn primary" id="saveBtn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="flash"></div>
+<div class="scanlines"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/detector.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
