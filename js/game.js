@@ -5,6 +5,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pickOne = arr => arr[Math.random() * arr.length | 0];
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const touch = matchMedia("(hover: none)").matches;               // phone or tablet
 
   // ---------------- rules ----------------
   const MOVES = ["rock", "paper", "scissors"];
@@ -220,7 +221,8 @@
   // ---------------- "what to do now" line + round result card ----------------
   function guide(text, cls = ""){
     const g = $("guide");
-    if (text === undefined) text = isDemo() ? "Press 1, 2 or 3 to pick a move, then press Space" : "Press Space (or click Duel) to start the round";
+    if (text === undefined) text = isDemo() ? (touch ? "Tap a move, then tap Duel" : "Press 1, 2 or 3 to pick a move, then press Space")
+                                            : (touch ? "Tap Duel to start the round" : "Press Space (or click Duel) to start the round");
     g.textContent = text; g.className = "guide " + cls; g.hidden = !text;
   }
   const VERDICT = { win: "You win!", lose: "You lose", draw: "Draw" };
@@ -466,6 +468,11 @@
   $("soundBtn").onclick = () => { settings.sound = !settings.sound; applySound(); saveSettings(); $("soundBtn").classList.toggle("off", !settings.sound); };
   $("soundBtn").classList.toggle("off", !settings.sound);
   $("howtoBtn").onclick = closeHowto; $("titleHowtoBtn").onclick = () => openHowto(); $("helpBtn").onclick = () => openHowto();
+  // demo mode on phones: tap a move instead of pressing 1, 2 or 3
+  document.querySelectorAll("#moves li").forEach(li => li.onclick = () => {
+    if (!isDemo()) return; demoMove = li.dataset.move; Sfx.play("select");
+    if (phase === "idle") guide(`You picked ${INFO[demoMove].name}. ${touch ? "Tap Duel" : "Press Space"} to duel`);
+  });
   $("startBtn").onclick = startRun; $("againBtn").onclick = startRun; $("duelBtn").onclick = duel;
 
   addEventListener("keydown", e => {

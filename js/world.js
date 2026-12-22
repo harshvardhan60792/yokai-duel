@@ -44,8 +44,11 @@ const World = (() => {
   }
 
   function bossRect(t){
-    const size = Math.min(W, H) * .42;
-    let bx = W * .56, by = H * .42 + Math.sin(t * .002) * 10;
+    const tall = H > W * 1.1;                                       // phone held upright
+    const wide = !tall && H <= 520;                                 // phone held sideways
+    const size = tall ? Math.min(W * .6, H * .26) : wide ? H * .4 : Math.min(W, H) * .42;
+    let bx = tall ? W * .5 : wide ? W * .42 : W * .56;
+    let by = (tall ? H * .36 : wide ? H * .6 : H * .42) + Math.sin(t * .002) * 10;
     const since = t - fx.attackT;
     if (since < 520){ const k = Math.sin(Math.min(1, since / 520) * Math.PI); by += k * H * .12; bx -= k * W * .08; return { x: bx, y: by, s: size * (1 + k * .35) }; }
     if (fx.windup) bx += Math.sin(t * .09) * 3;
@@ -75,7 +78,7 @@ const World = (() => {
       m.addColorStop(0, "rgba(239,230,210,0)"); m.addColorStop(.5, "rgba(239,230,210,.05)"); m.addColorStop(1, "rgba(239,230,210,0)");
       cx.fillStyle = m; cx.fillRect(0, base - amp, W, amp * 2); });
     // torii gate
-    const tx = W * .14, ty = H * .7, ts = H * .26; cx.fillStyle = th.gate; cx.globalAlpha = .9;
+    const tx = W * .14, ty = H * .7, ts = Math.min(H * .26, W * .3); cx.fillStyle = th.gate; cx.globalAlpha = .9;
     cx.fillRect(tx - ts * .62, ty - ts, ts * 1.24, ts * .08); cx.fillRect(tx - ts * .5, ty - ts * .8, ts, ts * .06);
     cx.fillRect(tx - ts * .4, ty - ts, ts * .08, ts); cx.fillRect(tx + ts * .32, ty - ts, ts * .08, ts); cx.globalAlpha = 1;
     cx.fillStyle = "#0E0B14"; cx.fillRect(0, H * .82, W, H * .18);
