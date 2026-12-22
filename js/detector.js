@@ -83,7 +83,7 @@ const Detector = (() => {
   const state = { busy: false, lastSent: 0, latency: 0, frames: 0, error: null, errStreak: 0, backoffUntil: 0, dets: [], at: 0 };
 
   // one detection step, called every animation frame.
-  // engine: "roboflow" (our YOLO26 model), "browser" (backup that runs on this device) or "demo"
+  // engine: "roboflow" (my YOLO26 model), "browser" (backup that runs on this device) or "demo"
   async function tick(video, engine, settings, demoMove){
     const now = performance.now();
     if (engine === "demo"){

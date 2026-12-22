@@ -429,7 +429,7 @@
       else m.textContent = local.status === "ready" ? "In-browser hand reader ready. Nothing leaves your device." : "Loading the in-browser hand reader...";
     }
     else if (!settings.modelId || !settings.apiKey) warn("Add your Roboflow model ID and API key in Settings, or choose the in-browser model.");
-    else { const id = Detector.parseModelId(settings.modelId); if (id) m.textContent = `Our YOLO26 model on Roboflow: ${id.label}` + (fallback ? " (offline, using the in-browser backup)" : ""); else warn("The model ID looks wrong. It should look like project-name/1."); }
+    else { const id = Detector.parseModelId(settings.modelId); if (id) m.textContent = `My YOLO26 model on Roboflow: ${id.label}` + (fallback ? " (offline, using the in-browser backup)" : ""); else warn("The model ID looks wrong. It should look like project-name/1."); }
   }
   function renderModelCard(){
     const s = YD_CONFIG.MODEL_STATS, rows = [["Model", s.name], ["Trained on", `${s.images.toLocaleString()} images`]];

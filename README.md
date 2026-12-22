@@ -3,7 +3,7 @@
 **[▶ Play now (free, in your browser)](https://harshvardhan60792.github.io/yokai-duel/)**: a rock paper scissors (stone paper scissors) game you play with your real hand, using AI hand detection.
 
 A browser game where you fight yokai (Japanese spirit monsters) by showing rock, paper or scissors to your webcam.
-A YOLO26 model that we trained on Roboflow detects your hand and reads your gesture.
+A YOLO26 model that I trained on Roboflow detects your hand and reads your gesture.
 If Roboflow isn't available, a backup hand tracker runs right inside your browser, so anyone can play from the link.
 
 ![Yokai Duel screenshot](screenshot.png)
@@ -14,7 +14,7 @@ If Roboflow isn't available, a backup hand tracker runs right inside your browse
 ## How it works
 
 1. The webcam shows your hand in the browser.
-2. About 5 times a second, the page sends a small snapshot to our model hosted on Roboflow.
+2. About 5 times a second, the page sends a small snapshot to my model hosted on Roboflow.
 3. The model sends back a box around the hand, the gesture name (rock, paper or scissors) and how sure it is.
 4. The game uses that answer as your move in the battle.
 
@@ -39,20 +39,20 @@ Webcam -> game page -> Roboflow model (YOLO26) -> gesture + confidence -> battle
 
 ## Backup: in-browser hand reader
 
-So the game works for anyone, without our API key or internet service:
+So the game works for anyone, without my API key or internet service:
 
-- Uses Google's **MediaPipe Hand Landmarker** (a ready-made model, not trained by us). It finds 21 points on the hand.
-- **Our own rule** turns those points into a move: it checks which fingers are stretched out.
+- Uses Google's **MediaPipe Hand Landmarker** (a ready-made model, not trained by me). It finds 21 points on the hand.
+- **My own rule** turns those points into a move: it checks which fingers are stretched out.
   No fingers = rock, all four = paper, index + middle = scissors. Unclear shapes are ignored.
 - Runs fully on the player's device. Nothing is uploaded and no key is needed.
 - If Roboflow stops answering during a game, the game switches to it automatically.
 
-| Point | Our YOLO26 (Roboflow) | Backup (MediaPipe) |
+| Point | My YOLO26 (Roboflow) | Backup (MediaPipe) |
 |---|---|---|
-| Trained by | Us, on 1,160 images | Google (pretrained) |
+| Trained by | Me, on 1,160 images | Google (pretrained) |
 | Runs on | Roboflow's servers | The player's browser |
 | Needs | Internet + API key | Nothing |
-| Output | Box + class + confidence | 21 hand points, our rule picks the class |
+| Output | Box + class + confidence | 21 hand points, my rule picks the class |
 
 ## The game
 
@@ -71,8 +71,8 @@ So the game works for anyone, without our API key or internet service:
 **Just play:** open the live game link, allow the camera and press **Enter**. A short How to play screen explains the rules. Then press **Space** to duel.
 It uses the in-browser hand reader by default.
 
-**With our Roboflow model:**
-1. Click **Settings** and choose **Our YOLO26 model on Roboflow**.
+**With my Roboflow model:**
+1. Click **Settings** and choose **My YOLO26 model on Roboflow**.
 2. The model ID is already filled in. Paste the Roboflow **API key**.
 3. Click **Test connection**, then **Save**.
 
@@ -98,7 +98,7 @@ The API key is saved only in your own browser. It is not in this code.
 | `css/style.css` | Styling |
 | `js/config.js` | Model ID and model results |
 | `js/detector.js` | Sends webcam frames to Roboflow and reads the answer |
-| `js/handlocal.js` | Backup in-browser hand reader and our finger rule |
+| `js/handlocal.js` | Backup in-browser hand reader and my finger rule |
 | `vendor/mediapipe/` | MediaPipe library and hand model (Apache 2.0, by Google) |
 | `js/game.js` | Game rules, bosses, charms, scores |
 | `js/world.js` | Background, boss sprites and effects |
@@ -107,19 +107,17 @@ The API key is saved only in your own browser. It is not in this code.
 
 ## Limitations
 
-- Our YOLO26 model needs internet, because it runs on Roboflow's servers, at about 5 detections per second.
-- The backup only knows the 3 shapes from our finger rule, and can't run when the game is opened as a local file.
+- My YOLO26 model needs internet, because it runs on Roboflow's servers, at about 5 detections per second.
+- The backup only knows the 3 shapes from my finger rule, and can't run when the game is opened as a local file.
 - Works worse in low light, with busy backgrounds, or when the hand is far away or partly hidden.
 - The dataset is limited, so unusual hand angles can be misread.
 
 ## Future work
 
-- Export our own YOLO26 model to run in the browser, replacing the MediaPipe backup.
+- Export my own YOLO26 model to run in the browser, replacing the MediaPipe backup.
 - Add more gestures and more bosses.
 - Two-player mode.
 
-## Team
+## Author
 
-- [NAME 1]
-- [NAME 2]
-- [NAME 3]
+Solo project by [harshvardhan60792](https://github.com/harshvardhan60792).
