@@ -270,3 +270,5 @@ body.menu .hud{visibility:hidden}
 .tips b{color:var(--washi);font-weight:400}
 #howtoBtn{display:block;margin:0 auto}
 .clash .side i{font-style:normal;font-size:15px;color:var(--fox)}
+.more-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:18px;font-size:13px}
+.more-links a{color:var(--muted)} .more-links a:hover{color:var(--fox)}
