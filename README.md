@@ -1,4 +1,6 @@
-# Yokai Duel: hand gesture Rock-Paper-Scissors
+# Yokai Duel: play Rock Paper Scissors with your webcam
+
+**[▶ Play now (free, in your browser)](https://harshvardhan60792.github.io/yokai-duel/)**: a rock paper scissors (stone paper scissors) game you play with your real hand, using AI hand detection.
 
 A browser game where you fight yokai (Japanese spirit monsters) by showing rock, paper or scissors to your webcam.
 A YOLO26 model that we trained on Roboflow detects your hand and reads your gesture.

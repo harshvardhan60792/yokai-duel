@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://harshvardhan60792.github.io/yokai-duel/sitemap.xml
