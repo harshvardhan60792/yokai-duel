@@ -24,10 +24,10 @@
 <p class="lead">Yokai Duel started as a student computer vision project: build a real-time hand detection model, then use it for something fun.</p>
 <a class="play" href="../">▶ Play free now</a>
 <figure><img src="../og-image.png" width="1200" height="630" alt="Yokai Duel battle screen: the webcam reads a hand gesture while a pixel-art spirit waits"></figure>
-<h2>My trained model</h2>
+<h2>The model I trained first</h2>
 <ul class="list"><li>Model: YOLO26 Small, trained on Roboflow with transfer learning.</li><li>Data: 1,160 labelled hand images (812 train, 228 validation, 120 test).</li><li>Results on the test set: 97.2% mAP@50, 97.6% precision, 95.3% recall.</li></ul>
 <h2>In-browser hand tracker</h2>
-<p>For players everywhere, the game also runs Google&#x27;s MediaPipe hand tracker on your device. It finds 21 points on your hand, and a simple rule counts which fingers are stretched out to pick the move.</p>
+<p>The live game now uses Google&#x27;s MediaPipe hand tracker, which runs on your device, so anyone can play without an account or a key. It finds 21 points on your hand, and a simple rule counts which fingers are stretched out to pick the move.</p>
 <h2>Questions</h2>
 <dl><div><dt>What is YOLO?</dt><dd>You Only Look Once: a fast object detection model that finds and labels objects in one pass over the image.</dd></div><div><dt>What is mAP?</dt><dd>Mean average precision, the standard accuracy score for object detection.</dd></div><div><dt>Is the code open?</dt><dd>Yes. The full source is on GitHub.</dd></div></dl>
 <p style="margin-top:30px"><a class="play" href="../">▶ Play Yokai Duel</a></p>

@@ -215,7 +215,6 @@ body.menu .hud{visibility:hidden}
 .settings .engines .check:has(input:checked){border-color:var(--gold);background:rgba(242,193,78,.07)}
 .settings .engines .check input{margin-top:3px;flex:none}
 .settings .engines small{margin-top:2px}
-.settings fieldset.rf:disabled{opacity:.4}
 
 /* ---------- "what to do now" line ---------- */
 .guide{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:8;pointer-events:none;white-space:nowrap;

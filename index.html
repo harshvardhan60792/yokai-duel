@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yokai Duel: Rock Paper Scissors with your webcam (free hand gesture game)</title>
 <meta name="description" content="Play rock paper scissors (stone paper scissors) with your real hand in front of your webcam. Free online hand gesture game with AI hand detection: beat three Japanese spirits in an RPG battle. No download, no sign-up.">
-<meta name="keywords" content="rock paper scissors, stone paper scissors, rock paper scissors online, hand gesture game, webcam game, AI game, hand detection, YOLO, MediaPipe, browser game">
+<meta name="keywords" content="rock paper scissors, stone paper scissors, rock paper scissors online, hand gesture game, webcam game, AI game, hand detection, MediaPipe, browser game">
 <link rel="canonical" href="https://harshvardhan60792.github.io/yokai-duel/">
 <meta name="theme-color" content="#0E0B14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%8A%3C/text%3E%3C/svg%3E">
@@ -102,7 +102,7 @@
 <section class="overlay" id="title">
   <div class="title-card">
     <div class="logo"><span class="logo-k">妖怪</span><h1>Yokai Duel</h1></div>
-    <p class="lead">Climb the shrine and beat three spirits with Earth, Wind and Blade. Your webcam reads your hand live: with my YOLO26 model trained on Roboflow, or with a hand tracker that runs right in your browser.</p>
+    <p class="lead">Climb the shrine and beat three spirits with Earth, Wind and Blade. Your webcam reads your hand live, right in your browser. Nothing is uploaded.</p>
     <div class="title-actions">
       <button class="btn primary big" id="startBtn">Begin the climb <kbd>Enter</kbd></button>
       <button class="btn" id="titleHowtoBtn">How to play</button>
@@ -161,26 +161,15 @@
     <h2>Settings</h2>
     <fieldset class="engines">
       <legend>Hand reader</legend>
-      <label class="check"><input type="radio" name="engine" value="roboflow"> <span><b>My YOLO26 model on Roboflow</b><small>Trained by me. Needs the model ID and API key below, and internet.</small></span></label>
-      <label class="check"><input type="radio" name="engine" value="browser"> <span><b>In-browser hand reader</b><small>MediaPipe hand tracker running on this device. No key, nothing is uploaded. Also the automatic backup if Roboflow fails.</small></span></label>
+      <label class="check"><input type="radio" name="engine" value="browser"> <span><b>In-browser hand reader</b><small>Play with your real hand. Runs on this device, nothing is uploaded.</small></span></label>
       <label class="check"><input type="radio" name="engine" value="demo"> <span><b>Demo mode</b><small>No camera. Pick moves with keys 1, 2 and 3.</small></span></label>
-    </fieldset>
-    <fieldset class="rf" id="rfFields">
-    <label>Roboflow model ID
-      <input id="fModel" placeholder="rock-paper-scissors-ab12c/1" autocomplete="off" spellcheck="false">
-      <small>Already filled in with my model. On Roboflow it is the Model URL on the trained model page.</small>
-    </label>
-    <label>Roboflow API key
-      <input id="fKey" type="password" placeholder="Paste your private API key" autocomplete="off" spellcheck="false">
-      <small>Saved only in this browser. It is never put in the code or on GitHub.</small>
-    </label>
     </fieldset>
     <label class="check"><input type="checkbox" id="fThermal"> Thermal look for the camera</label>
     <label class="check"><input type="checkbox" id="fSound"> Sound effects</label>
     <label class="check"><input type="checkbox" id="fVoice"> Announcer voice</label>
     <p class="test-line" id="testLine"></p>
     <div class="row-btns">
-      <button type="button" class="btn" id="testBtn">Test connection</button>
+      <button type="button" class="btn" id="testBtn">Test camera</button>
       <button type="submit" class="btn primary" id="saveBtn">Save</button>
     </div>
   </form>

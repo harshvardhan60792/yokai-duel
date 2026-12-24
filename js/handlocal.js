@@ -1,6 +1,6 @@
-// Backup hand reader that runs fully inside the player's browser (no internet service, no API key).
+// The hand reader. It runs fully inside the player's browser (no internet service, no API key).
 // It uses Google's MediaPipe Hand Landmarker, which finds 21 points on the hand.
-// Our own rule then checks which fingers are stretched out:
+// My own rule then checks which fingers are stretched out:
 //   no fingers out -> rock,  all four out -> paper,  index + middle out -> scissors
 const LocalHands = (() => {
   const BASE = "vendor/mediapipe/";
@@ -50,7 +50,7 @@ const LocalHands = (() => {
     return { move: best, fit: bestFit };
   }
 
-  // one camera frame -> list of detections in the same shape as the Roboflow ones
+  // one camera frame -> list of detections: move, confidence and box (0..1)
   function detect(video){
     if (!landmarker) return [];
     let ts = performance.now(); if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
