@@ -368,3 +368,4 @@ button,.btn,.tool,.pick,#moves li{touch-action:manipulation;-webkit-tap-highligh
   .clash .verdict{font-size:24px;margin-top:2px} .clash .why,.clash .res{font-size:12px;min-height:0}
   .guide{font-size:13px}
 }
+#restart .row-btns{margin-top:18px}

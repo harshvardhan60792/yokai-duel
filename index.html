@@ -46,6 +46,7 @@
       </div>
       <div class="tools">
         <button class="tool" id="soundBtn" aria-label="Sound on (M)" title="Sound (M)">♪</button>
+        <button class="tool" id="restartBtn" aria-label="Restart (R)" title="Restart (R)">↻</button>
         <button class="tool" id="helpBtn" aria-label="How to play" title="How to play">?</button>
         <button class="tool" id="settingsBtn" aria-label="Settings (S)" title="Settings (S)">⚙</button>
       </div>
@@ -171,6 +172,17 @@
     <div class="row-btns">
       <button type="button" class="btn" id="testBtn">Test camera</button>
       <button type="submit" class="btn primary" id="saveBtn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="win settings" id="restart">
+  <form method="dialog">
+    <h2>Restart?</h2>
+    <p class="lead">You go back to the first spirit and lose this run's score, level and charms. Your best score stays.</p>
+    <div class="row-btns">
+      <button class="btn" value="no" autofocus>Keep playing</button>
+      <button class="btn primary" value="yes" id="restartYes">Restart</button>
     </div>
   </form>
 </dialog>

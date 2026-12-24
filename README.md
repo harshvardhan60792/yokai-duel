@@ -65,6 +65,7 @@ The first version of the game used this model through Roboflow's hosted API. The
 | Space | Duel (start a round) |
 | Enter | Start / play again |
 | 1, 2, 3 | Pick a charm (or a move in demo mode) |
+| R | Restart from the first spirit (asks first) |
 | S | Settings |
 | M | Sound on/off |
 

@@ -243,10 +243,15 @@
   function openHowto(then){ afterHowto = then || null; show("howto", true); $("howtoBtn").focus(); }
   function closeHowto(){ show("howto", false); localStorage.setItem("yokaiDuel.howto", "1"); const f = afterHowto; afterHowto = null; if (f) f(); }
 
+  // like sleep, but if the player restarts meanwhile it never finishes, so the old round simply stops
+  let runId = 0;
+  function pause(ms){ const id = runId; return new Promise(done => setTimeout(() => { if (id === runId) done(); }, ms)); }
+
   async function startRun(){
     if (!localStorage.getItem("yokaiDuel.howto")) return openHowto(startRun);
     if (!isDemo() && LocalHands.info.status === "failed"){ openSettings(); toast(LocalHands.info.error); return; }
-    Sfx.unlock(); newRun(); show("title", false); show("end", false);
+    Sfx.unlock(); runId++; newRun(); ["title", "end", "charmPick", "banner"].forEach(id => show(id, false));
+    World.windup(false); hideClash(); $("chant").innerHTML = ""; guide(""); samples = [];
     $("log").innerHTML = ""; renderCharms();
     await enterStage(0);
   }
@@ -260,7 +265,7 @@
     World.setBoss(boss); Sfx.play("boss"); Announcer.say("boss" + (i + 1));
     $("bannerK").textContent = boss.kanji; $("bannerSmall").textContent = `Spirit ${i + 1} of ${BOSSES.length}`;
     $("bannerBig").textContent = `${boss.name}, ${boss.title}`;
-    show("banner", true); await sleep(2700); show("banner", false); Announcer.say("begin");
+    show("banner", true); await pause(2700); show("banner", false); Announcer.say("begin");
     log(`${boss.name} appears. Press <b>Space</b> to duel.`);
     phase = "idle"; guide();
   }
@@ -274,15 +279,15 @@
     if (phase !== "idle") return;
     if (isDemo() && !demoMove) toast("Demo mode: press 1, 2 or 3 to choose your move.");
     phase = "chant"; World.windup(true); guide("Get ready. Make your hand shape...");
-    showChant("じゃん", "3..."); Sfx.play("jan"); Announcer.say("jan"); await sleep(650);
-    showChant("けん", "2..."); Sfx.play("ken"); Announcer.say("ken"); await sleep(650);
+    showChant("じゃん", "3..."); Sfx.play("jan"); Announcer.say("jan"); await pause(650);
+    showChant("けん", "2..."); Sfx.play("ken"); Announcer.say("ken"); await pause(650);
     showChant("ぽん!", "1... SHOW!", true); Sfx.play("pon"); Announcer.say("pon");
     samples = []; lastSampleAt = 0; phase = "read"; guide("Show your hand to the camera NOW!", "now");
     const recent = liveDets()[0]; if (recent && performance.now() - Detector.state.at < 350) samples.push(recent);
-    await sleep(900);
+    await pause(900);
     // the model may be slow: wait a little longer for at least one answer
     const until = performance.now() + 1200;
-    while (!samples.length && performance.now() < until && !isDemo()) await sleep(60);
+    while (!samples.length && performance.now() < until && !isDemo()) await pause(60);
     phase = "resolve"; World.windup(false); guide("");
     $("chant").innerHTML = "";
 
@@ -311,7 +316,7 @@
     const you = INFO[move], them = INFO[bossMove];
     log(`You: ${you.name}. ${boss.name}: ${them.name}.`);
     showClash(move, bossMove, outcome, crit); Announcer.say(outcome);
-    await sleep(700);
+    await pause(700);
 
     if (outcome === "win"){
       let dmg = (30 + 6 * (run.level - 1)) * rand(.9, 1.1) * (1 + .1 * Math.min(run.combo, 5));
@@ -348,7 +353,7 @@
 
     ctx.playerLast = move; ctx.bossLost = outcome === "win"; ctx.round++;
     renderHud();
-    await sleep(1900);
+    await pause(1900);
     hideClash();
 
     if (boss.hpNow <= 0) return bossDefeated();
@@ -371,7 +376,7 @@
     run.beaten++; run.score += 500 * (run.stage + 1);
     log(`<b>${boss.name} is defeated!</b>`);
     gainXp(50 * (run.stage + 1)); renderHud(); renderPath();
-    await sleep(1800);
+    await pause(1800);
     if (run.stage === BOSSES.length - 1) return endGame(true);
     run.hp = Math.min(run.maxHp, run.hp + Math.round(run.maxHp * .4)); renderHud();
     showCharmPick();
@@ -464,8 +469,17 @@
   });
   $("startBtn").onclick = startRun; $("againBtn").onclick = startRun; $("duelBtn").onclick = duel;
 
+  // restart: ask first, so one wrong tap doesn't lose the run
+  const restartDlg = $("restart");
+  function askRestart(){
+    if (phase === "end") return startRun();
+    if (phase !== "title" && !restartDlg.open){ restartDlg.returnValue = ""; restartDlg.showModal(); }
+  }
+  $("restartBtn").onclick = askRestart;
+  restartDlg.addEventListener("close", () => { $("restartBtn").blur(); if (restartDlg.returnValue === "yes") startRun(); });
+
   addEventListener("keydown", e => {
-    if (dlg.open || e.target.tagName === "INPUT") return;
+    if (dlg.open || restartDlg.open || e.target.tagName === "INPUT") return;
     const k = e.key.toLowerCase();
     if (!$("howto").classList.contains("hidden")){ if (k === "enter" || k === " " || k === "escape"){ e.preventDefault(); closeHowto(); } return; }
     if (k === " "){ e.preventDefault(); duel(); }
@@ -476,6 +490,7 @@
       else if (isDemo()){ demoMove = MOVES[i]; Sfx.play("select"); if (phase === "idle") guide(`You picked ${INFO[demoMove].name}. Press Space to duel`); }
     }
     else if (k === "s"){ e.preventDefault(); openSettings(); }
+    else if (k === "r" && !e.ctrlKey && !e.metaKey) askRestart();
     else if (k === "m") $("soundBtn").click();
   });
 
